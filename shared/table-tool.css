@@ -31,3 +31,24 @@ tr.editing td { background: var(--ledger-green-soft); }
 tr.editing input, tr.editing select { background: #fff; }
 .empty-state { padding: 3rem 1rem; text-align: center; color: var(--ink-soft); }
 .empty-state strong { display: block; color: var(--ink); margin-bottom: 0.35rem; font-family: 'Roboto Slab', serif; }
+
+/* A location's header, for the tables that list several locations (BBGroups.locationHead in groups.js; Tax, Non-Tax, Report Contacts).
+   The header is the heaviest thing in its group, so the rows under it can't be read as part of the group above. */
+tbody tr.group-head th { text-align: left; font-family: 'Roboto Slab', serif; font-size: 1.15rem; font-weight: 700; color: var(--ink); background: var(--ledger-green-soft); padding: 0.7rem 1rem; border-bottom: 2px solid var(--ink); overflow-wrap: anywhere; }
+tbody tr.group-gap td { padding: 0; height: 1.75rem; border: 0; }
+tbody tr.group-head + tr td { border-top: 0; }
+/* The location's total closes its group quietly: no fill, no heavy line under it. */
+tbody tr.location-subtotal td, tbody tr.location-summary td { background: #fff; color: var(--ink); font-weight: 600; font-size: 0.85rem; border-top: 1px solid var(--ink); border-bottom: 0; }
+tbody tr.location-summary td.gap, tbody tr.location-empty td { background: var(--status-error-soft); color: var(--status-error); border: 0; }
+tbody tr.location-empty td { font-size: 0.85rem; padding: 0.75rem 1rem; }
+@media (max-width: 720px) {
+  tbody tr.group-head, tbody tr.group-gap { display: block; border: 0; }
+  tbody tr.group-head th { display: block; }
+  tbody tr.group-gap td { display: block; }
+  tbody tr.location-subtotal, tbody tr.location-summary { display: flex; justify-content: space-between; border-bottom: 0; border-top: 1px solid var(--ink); }
+  tbody tr.location-subtotal td, tbody tr.location-summary td { border-top: 0; }
+  tbody tr.location-subtotal td::before, tbody tr.location-summary td::before, tbody tr.location-empty td::before { content: none; }
+  tbody tr.location-subtotal td:empty { display: none; }
+  tbody.by-location td { overflow-wrap: anywhere; }
+  tbody.by-location tr.location-subtotal td.amount, tbody.by-location tr.location-subtotal td.rate { overflow-wrap: normal; white-space: nowrap; }
+}
