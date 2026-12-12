@@ -1,7 +1,8 @@
 /* ============================================================
    Bigfoot Bites: the Restock Run pages. The button names its own workflow:
      <button id="trigger-btn" data-webhook="...">Run Now</button>
-   Load after /shared/config.js.
+   Load after /shared/config.js. A page on the new server has no config.js: its
+   server adds the key, so the page sends none.
    ============================================================ */
 (function () {
   var btn = document.getElementById('trigger-btn');
@@ -29,9 +30,11 @@
     btn.disabled = true;
     setStatus('<span class="spinner"></span>Running — this can take up to 2 minutes. Leave this page open.', 'pending');
 
+    var headers = { 'Content-Type': 'application/json' };
+    if (typeof API_KEY !== 'undefined') headers['X-API-Key'] = API_KEY;
     fetch(webhook, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-API-Key': API_KEY },
+      headers: headers,
       body: JSON.stringify({})
     })
       .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
