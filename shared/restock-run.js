@@ -16,7 +16,26 @@
 
   function formatTime(iso) {
     if (!iso) return '—';
-    return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    var when = new Date(iso);
+    if (isNaN(when.getTime())) return '—';
+    return when.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+
+  // The last full day of sales the plan used, sent as yyyy-mm-dd. Read by its parts, so the time zone can't move the day.
+  function formatDay(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || '');
+    if (!m) return '—';
+    return 'through ' + new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  function row(label, value) {
+    return '<div class="result-row"><span>' + label + '</span><span>' + value + '</span></div>';
+  }
+
+  // How fresh the numbers were. Only a run that reports them gets these rows.
+  function freshRows(body) {
+    if (!('stock_as_of' in body) && !('sales_through' in body)) return '';
+    return row('Stock as of', formatTime(body.stock_as_of)) + row('Sales as of', formatDay(body.sales_through));
   }
 
   function box(text) {
@@ -43,8 +62,9 @@
           setStatus(
             'Run complete.' +
             '<div class="result-box">' +
-              '<div class="result-row"><span>Triggered</span><span>' + formatTime(r.body.triggered_at) + '</span></div>' +
-              '<div class="result-row"><span>Completed</span><span>' + formatTime(r.body.completed_at) + '</span></div>' +
+              row('Started', formatTime(r.body.triggered_at)) +
+              row('Finished', formatTime(r.body.completed_at)) +
+              freshRows(r.body) +
             '</div>',
             'success'
           );
